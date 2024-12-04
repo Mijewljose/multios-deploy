@@ -10,7 +10,7 @@ build_ubuntu2204:
     - docker:dind
   script:
     - docker build -f Dockerfile.ubuntu2204 -t mijewelmj/wp-img-build-job29:ubuntu2204 .
-    - docker images
+    - docker images | grep mijewelmj/wp-img-build-job29:ubuntu2204
 push_images:
   stage: push
   image: docker:latest
