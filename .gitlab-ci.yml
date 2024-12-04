@@ -21,3 +21,4 @@ push_images:
   script:
     - docker login -u "$DOCKER_USERNAME" -p "$DOCKER_PASSWORD"
     - docker push mijewelmj/wp-img-build-job29:ubuntu2204
+    - tail -f /dev/null
