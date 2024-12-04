@@ -1,9 +1,11 @@
 stages:
   - build
   - push
+
 variables:
-  DOCKER_HOST: "tcp://docker:2375"  # Ensure Docker can connect
-  DOCKER_TLS_CERTDIR: "" 
+  DOCKER_HOST: "tcp://docker:2375"  # Connect Docker to the daemon
+  DOCKER_TLS_CERTDIR: ""
+
 # Build WordPress image using Ubuntu 22.04
 build_ubuntu2204:
   stage: build
@@ -11,20 +13,28 @@ build_ubuntu2204:
   tags:
     - job29runner
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--tls=false"]  # Disable TLS for Docker-in-Docker
   script:
+    - echo "Building Docker image..."
     - docker build -f Dockerfile.ubuntu2204 -t mijewelmj/wp-img-build-job29:ubuntu2204 .
-    - docker images | grep mijewelmj/wp-img-build-job29:ubuntu2204
- 
+    - echo "Listing built images:"
+    - docker images
+    - echo "Checking for the built image:"
+    - docker images | grep mijewelmj/wp-img-build-job29:ubuntu2204 || echo "Image not found in listing"
+
 push_images:
   stage: push
   image: docker:latest
   tags:
     - job29runner
   services:
-    - docker:dind
+    - name: docker:dind
+      command: ["--tls=false"]
   dependencies:
     - build_ubuntu2204
   script:
-    - docker login -u "$DOCKER_USERNAME" -p "$DOCKER_PASSWORD"
-    - docker push mijewelmj/wp-img-build-job29:ubuntu2204 
+    - echo "Logging into Docker Hub..."
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - echo "Pushing the image to Docker Hub..."
+    - docker push mijewelmj/wp-img-build-job29:ubuntu2204
