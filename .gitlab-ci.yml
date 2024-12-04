@@ -1,15 +1,59 @@
 stages:
   - build
-
+  - push
 variables:
   IMAGE_NAME: "mijewelmj/wordpress"
-
++
 build-ubuntu-2204:
   stage: build
+  variables:
+    DOCKERFILE: "Dockerfile.ubuntu2204"
+    TAG: "ubuntu2204"
   image: docker:latest
   services:
     - docker:dind
   script:
-    - docker build -t $IMAGE_NAME:ubuntu2204 -f Dockerfile.ubuntu2204 .
+    - docker build -t $IMAGE_NAME:$TAG -f $DOCKERFILE .
   tags:
     - docker
+build-ubuntu-2404:
+  stage: build
+  variables:
+    DOCKERFILE: "Dockerfile.ubuntu2404"
+    TAG: "ubuntu2404"
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t $IMAGE_NAME:$TAG -f $DOCKERFILE .
+  tags:
+    - docker
+build-rockylinux9:
+  stage: build
+  variables:
+    DOCKERFILE: "Dockerfile.rockylinux9"
+    TAG: "rockylinux9"
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t $IMAGE_NAME:$TAG -f $DOCKERFILE .
+  tags:
+    - docker
+# Push job to push all built images to Docker Hub
+push:
+  stage: push
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    # Log in to Docker Hub using stored credentials.
+    - echo "Logging into Docker Hub..."
+    - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin
+    # Push all built images to Docker Hub.
+    - echo "Pushing Docker images..."
+    - docker push $IMAGE_NAME:ubuntu2204
+    - docker push $IMAGE_NAME:ubuntu2404
+    - docker push $IMAGE_NAME:rockylinux9
+  only:
+    - master  # This ensures the push stage runs only for commits to the master branch.
