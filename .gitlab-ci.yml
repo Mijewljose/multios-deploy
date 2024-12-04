@@ -1,7 +1,9 @@
 stages:
   - build
   - push
-
+variables:
+  DOCKER_HOST: "tcp://docker:2375"  # Ensure Docker can connect
+  DOCKER_TLS_CERTDIR: "" 
 # Build WordPress image using Ubuntu 22.04
 build_ubuntu2204:
   stage: build
