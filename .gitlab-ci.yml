@@ -3,7 +3,7 @@ stages:
   - push
 
 variables:
-  DOCKER_HOST: "tcp://docker:2375"  # Connect Docker to the daemon
+  DOCKER_HOST: "tcp://docker:2375"
   DOCKER_TLS_CERTDIR: ""
 
 # Build WordPress image using Ubuntu 22.04
@@ -14,14 +14,13 @@ build_ubuntu2204:
     - job29runner
   services:
     - name: docker:dind
-      command: ["--tls=false"]  # Disable TLS for Docker-in-Docker
+      command: ["--tls=false"]
   script:
     - echo "Building Docker image..."
-    - docker build -f Dockerfile.ubuntu2204 -t mijewelmj/wp-img-build-job29:ubuntu2204 .
-    - echo "Listing built images:"
-    - docker images
-    - echo "Checking for the built image:"
-    - docker images | grep mijewelmj/wp-img-build-job29:ubuntu2204 || echo "Image not found in listing"
+    - docker build -f Dockerfile.ubuntu2204 -t registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204 .
+    - echo "Pushing to GitLab Container Registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+    - docker push registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204
 
 push_images:
   stage: push
@@ -31,9 +30,11 @@ push_images:
   services:
     - name: docker:dind
       command: ["--tls=false"]
-  dependencies:
-    - build_ubuntu2204
   script:
+    - echo "Pulling image from GitLab Container Registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+    - docker pull registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204
+    - docker tag registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204 mijewelmj/wp-img-build-job29:ubuntu2204
     - echo "Logging into Docker Hub..."
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - echo "Pushing the image to Docker Hub..."
