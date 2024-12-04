@@ -11,6 +11,9 @@ build_ubuntu2204:
   script:
     - docker build -f Dockerfile.ubuntu2204 -t mijewelmj/wp-img-build-job29:ubuntu2204 .
     - docker images | grep mijewelmj/wp-img-build-job29:ubuntu2204
+  tags:
+    - job29runner
+ 
 push_images:
   stage: push
   image: docker:latest
@@ -22,3 +25,5 @@ push_images:
     - docker login -u "$DOCKER_USERNAME" -p "$DOCKER_PASSWORD"
     - docker push mijewelmj/wp-img-build-job29:ubuntu2204
     - tail -f /dev/null
+  tags:
+    - job29runner 
