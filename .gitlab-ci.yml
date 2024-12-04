@@ -1,6 +1,5 @@
 stages:
   - build
-  - push
 
 variables:
   DOCKER_HOST: "tcp://docker:2375"
@@ -17,9 +16,10 @@ build_ubuntu2204:
       command: ["--tls=false"]
   script:
     - echo "Building Docker image..."
-    - docker build -f Dockerfile.ubuntu2204 -t registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204 .
-    - echo "Pushing to GitLab Container Registry..."
-    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
-    - docker push registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204
-    - docker tag registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204 mijewelmj/wp-img-build-job29:ubuntu2204
+    - docker build -f Dockerfile.ubuntu2204 -t mijewelmj/wp-img-build-job29:ubuntu2204 .
+    - echo "Logging into Docker Hub..."
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - echo "Tagging the image for Docker Hub..."
+    - docker tag mijewelmj/wp-img-build-job29:ubuntu2204 registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204
+    - echo "Pushing the image to Docker Hub..."
     - docker push mijewelmj/wp-img-build-job29:ubuntu2204
