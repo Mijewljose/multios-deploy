@@ -3,9 +3,9 @@ stages:
   - push
 
 variables:
-  IMAGE_NAME: "mijewelmj/wordpress"  # Replace this with your Docker Hub username and desired image name.
+  IMAGE_NAME: "mijewelmj/wordpress"
 
-# Individual build jobs for different OS versions
++
 build-ubuntu-2204:
   stage: build
   variables:
