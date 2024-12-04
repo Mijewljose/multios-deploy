@@ -5,6 +5,8 @@ stages:
 # Build WordPress image using Ubuntu 22.04
 build_ubuntu2204:
   stage: build
+  tags:
+    - job29runner 
   image: docker:latest
   services:
     - docker:dind
@@ -13,6 +15,8 @@ build_ubuntu2204:
     - docker images
 push_images:
   stage: push
+  tags:
+    - job29runner 
   image: docker:latest
   services:
     - docker:dind
