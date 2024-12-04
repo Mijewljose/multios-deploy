@@ -10,11 +10,14 @@ build_ubuntu2204:
     - docker:dind
   script:
     - docker build -f Dockerfile.ubuntu2204 -t mijewelmj/wp-img-build-job29:ubuntu2204 .
+    - docker images
 push_images:
   stage: push
   image: docker:latest
   services:
     - docker:dind
+  dependencies:
+    - build_ubuntu2204
   script:
     - docker login -u "$DOCKER_USERNAME" -p "$DOCKER_PASSWORD"
     - docker push mijewelmj/wp-img-build-job29:ubuntu2204
