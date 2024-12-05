@@ -5,8 +5,8 @@ variables:
   DOCKER_HOST: "tcp://docker:2375"
   DOCKER_TLS_CERTDIR: ""
 
-# Build WordPress image using Ubuntu 22.04
-build_ubuntu2204:
+# Dynamic build job
+build_dynamic:
   stage: build
   image: docker:latest
   tags:
@@ -15,49 +15,26 @@ build_ubuntu2204:
     - name: docker:dind
       command: ["--tls=false"]
   script:
-    - echo "Building Docker image for Ubuntu 22.04..."
-    - docker build -f Dockerfile.ubuntu2204 -t mijewelmj/wp-img-build-job29:ubuntu2204 .
+    - echo "Building Docker image dynamically..."
+    - |
+      if [ "$BASE_IMAGE" = "ubuntu:22.04" ]; then
+        DOCKERFILE="Dockerfile.ubuntu2204"
+        TAG="ubuntu2204"
+      elif [ "$BASE_IMAGE" = "ubuntu:24.04" ]; then
+        DOCKERFILE="Dockerfile.ubuntu2404"
+        TAG="ubuntu2404"
+      elif [ "$BASE_IMAGE" = "rockylinux:9" ]; then
+        DOCKERFILE="Dockerfile.rockylinux9"
+        TAG="rockylinux9"
+      else
+        echo "Unsupported BASE_IMAGE: $BASE_IMAGE"
+        exit 1
+      fi
+    - echo "Selected Dockerfile: $DOCKERFILE"
+    - docker build -f $DOCKERFILE -t mijewelmj/wp-img-build-job29:$TAG .
     - echo "Logging into Docker Hub..."
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
     - echo "Tagging the image for Docker Hub..."
-    - docker tag mijewelmj/wp-img-build-job29:ubuntu2204 registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204
+    - docker tag mijewelmj/wp-img-build-job29:$TAG registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:$TAG
     - echo "Pushing the image to Docker Hub..."
-    - docker push mijewelmj/wp-img-build-job29:ubuntu2204
-
-# Build WordPress image using Ubuntu 24.04
-build_ubuntu2404:
-  stage: build
-  image: docker:latest
-  tags:
-    - job29runner
-  services:
-    - name: docker:dind
-      command: ["--tls=false"]
-  script:
-    - echo "Building Docker image for Ubuntu 24.04..."
-    - docker build -f Dockerfile.ubuntu2404 -t mijewelmj/wp-img-build-job29:ubuntu2404 .
-    - echo "Logging into Docker Hub..."
-    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-    - echo "Tagging the image for Docker Hub..."
-    - docker tag mijewelmj/wp-img-build-job29:ubuntu2404 registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2404
-    - echo "Pushing the image to Docker Hub..."
-    - docker push mijewelmj/wp-img-build-job29:ubuntu2404
-
-# Build WordPress image using Rocky Linux 9
-build_rockylinux9:
-  stage: build
-  image: docker:latest
-  tags:
-    - job29runner
-  services:
-    - name: docker:dind
-      command: ["--tls=false"]
-  script:
-    - echo "Building Docker image for Rocky Linux 9..."
-    - docker build -f Dockerfile.rockylinux9 -t mijewelmj/wp-img-build-job29:rockylinux9 .
-    - echo "Logging into Docker Hub..."
-    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
-    - echo "Tagging the image for Docker Hub..."
-    - docker tag mijewelmj/wp-img-build-job29:rockylinux9 registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:rockylinux9
-    - echo "Pushing the image to Docker Hub..."
-    - docker push mijewelmj/wp-img-build-job29:rockylinux9
+    - docker push mijewelmj/wp-img-build-job29:$TAG
