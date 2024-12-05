@@ -15,7 +15,7 @@ build_ubuntu2204:
     - name: docker:dind
       command: ["--tls=false"]
   script:
-    - echo "Building Docker image..."
+    - echo "Building Docker image for Ubuntu 22.04..."
     - docker build -f Dockerfile.ubuntu2204 -t mijewelmj/wp-img-build-job29:ubuntu2204 .
     - echo "Logging into Docker Hub..."
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
@@ -23,3 +23,41 @@ build_ubuntu2204:
     - docker tag mijewelmj/wp-img-build-job29:ubuntu2204 registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2204
     - echo "Pushing the image to Docker Hub..."
     - docker push mijewelmj/wp-img-build-job29:ubuntu2204
+
+# Build WordPress image using Ubuntu 24.04
+build_ubuntu2404:
+  stage: build
+  image: docker:latest
+  tags:
+    - job29runner
+  services:
+    - name: docker:dind
+      command: ["--tls=false"]
+  script:
+    - echo "Building Docker image for Ubuntu 24.04..."
+    - docker build -f Dockerfile.ubuntu2404 -t mijewelmj/wp-img-build-job29:ubuntu2404 .
+    - echo "Logging into Docker Hub..."
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - echo "Tagging the image for Docker Hub..."
+    - docker tag mijewelmj/wp-img-build-job29:ubuntu2404 registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:ubuntu2404
+    - echo "Pushing the image to Docker Hub..."
+    - docker push mijewelmj/wp-img-build-job29:ubuntu2404
+
+# Build WordPress image using Rocky Linux 9
+build_rockylinux9:
+  stage: build
+  image: docker:latest
+  tags:
+    - job29runner
+  services:
+    - name: docker:dind
+      command: ["--tls=false"]
+  script:
+    - echo "Building Docker image for Rocky Linux 9..."
+    - docker build -f Dockerfile.rockylinux9 -t mijewelmj/wp-img-build-job29:rockylinux9 .
+    - echo "Logging into Docker Hub..."
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - echo "Tagging the image for Docker Hub..."
+    - docker tag mijewelmj/wp-img-build-job29:rockylinux9 registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:rockylinux9
+    - echo "Pushing the image to Docker Hub..."
+    - docker push mijewelmj/wp-img-build-job29:rockylinux9
