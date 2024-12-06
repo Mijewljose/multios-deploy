@@ -10,24 +10,24 @@ build_dynamic:
     DOCKER_HOST: tcp://docker:2375  # Ensure the Docker client connects to DinD
     DOCKER_TLS_CERTDIR: ""         # Disable TLS for DinD
   script:
-    - >
-      for BASE_IMAGE in "ubuntu:22.04" "ubuntu:24.04" "rockylinux:9"; do
-        echo "Processing BASE_IMAGE: $BASE_IMAGE";
-        if [ "$BASE_IMAGE" = "ubuntu:22.04" ]; then
-          export DOCKERFILE="Dockerfile.ubuntu2204" && export TAG="ubuntu2204";
-        elif [ "$BASE_IMAGE" = "ubuntu:24.04" ]; then
-          export DOCKERFILE="Dockerfile.ubuntu2404" && export TAG="ubuntu2404";
-        elif [ "$BASE_IMAGE" = "rockylinux:9" ]; then
-          export DOCKERFILE="Dockerfile.rockylinux9" && export TAG="rockylinux9";
-        else
-          echo "Unsupported BASE_IMAGE: $BASE_IMAGE" && exit 1;
-        fi;
-        echo "Selected Dockerfile: $DOCKERFILE";
-        docker build -f $DOCKERFILE -t mijewelmj/wp-img-build-job29:$TAG .;
-        echo "Logging into Docker Hub...";
-        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin;
-        echo "Tagging the image for Docker Hub...";
-        docker tag mijewelmj/wp-img-build-job29:$TAG $DOCKER_USERNAME wp-img-build-job29:$TAG;
-        echo "Pushing the image to Docker Hub...";
-        docker push $DOCKER_USERNAME/wp-img-build-job29:$TAG;
-      done
+  - >
+    for BASE_IMAGE in "ubuntu:22.04" "ubuntu:24.04" "rockylinux:9"; do
+      echo "Processing BASE_IMAGE: $BASE_IMAGE";
+      if [ "$BASE_IMAGE" = "ubuntu:22.04" ]; then
+        export DOCKERFILE="Dockerfile.ubuntu2204" && export TAG="ubuntu2204";
+      elif [ "$BASE_IMAGE" = "ubuntu:24.04" ]; then
+        export DOCKERFILE="Dockerfile.ubuntu2404" && export TAG="ubuntu2404";
+      elif [ "$BASE_IMAGE" = "rockylinux:9" ]; then
+        export DOCKERFILE="Dockerfile.rockylinux9" && export TAG="rockylinux9";
+      else
+        echo "Unsupported BASE_IMAGE: $BASE_IMAGE" && exit 1;
+      fi;
+      echo "Selected Dockerfile: $DOCKERFILE";
+      docker build -f $DOCKERFILE -t mijewelmj/wp-img-build-job29:$TAG .;
+      echo "Logging into Docker Hub...";
+      echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin;
+      echo "Tagging the image for Docker Hub...";
+      docker tag mijewelmj/wp-img-build-job29:$TAG $DOCKER_USERNAME/wp-img-build-job29:$TAG;
+      echo "Pushing the image to Docker Hub...";
+      docker push $DOCKER_USERNAME/wp-img-build-job29:$TAG;
+    done
