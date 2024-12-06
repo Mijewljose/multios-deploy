@@ -5,7 +5,10 @@ build_dynamic:
     - job29runner
   services:
     - name: docker:dind
-      command: ["--tls=false"]
+      command: ["--tls=false"]  # Disable TLS for Docker-in-Docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375  # Ensure the Docker client connects to DinD
+    DOCKER_TLS_CERTDIR: ""         # Disable TLS for DinD
   script:
     - >
       for BASE_IMAGE in "ubuntu:22.04" "ubuntu:24.04" "rockylinux:9"; do
@@ -23,5 +26,5 @@ build_dynamic:
         docker build -f $DOCKERFILE -t mijewelmj/wp-img-build-job29:$TAG .;
         echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin;
         docker tag mijewelmj/wp-img-build-job29:$TAG registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:$TAG;
-        docker push mijewelmj/wp-img-build-job29:$TAG;
+        docker push registry.gitlab.com/$CI_PROJECT_PATH/wp-img-build-job29:$TAG;
       done
