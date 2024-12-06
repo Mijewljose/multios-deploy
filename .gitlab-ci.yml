@@ -10,42 +10,13 @@ build_dynamic:
     DOCKER_HOST: tcp://docker:2375  # Ensure the Docker client connects to DinD
     DOCKER_TLS_CERTDIR: ""         # Disable TLS for DinD
   script:
-<<<<<<< HEAD
-    - docker build -t $IMAGE_NAME:$TAG -f $DOCKERFILE .
-  tags:
-    - docker
-
-build-rockylinux9:
-  stage: build
-  variables:
-    DOCKERFILE: "Dockerfile.rockylinux9"
-    TAG: "rockylinux9"
-  image: docker:latest
-  services:
-    - docker:dind
-  script:
-    - docker build -t $IMAGE_NAME:$TAG -f $DOCKERFILE .
-  tags:
-    - docker
-
-# Push job to push all built images to Docker Hub
-push:
-  stage: push
-  image: docker:latest
-  services:
-    - echo $DOCKER_PASSWORD | docker login -u $DOCKER_USERNAME --password-stdin
-    # Push all built images to Docker Hub.
-    - docker push $IMAGE_NAME:ubuntu2204
-  only:
-    - master  # This ensures the `push` stage runs only for commits to the `master` branch.
-=======
   - >
     for BASE_IMAGE in "ubuntu:22.04" "ubuntu:24.04" "rockylinux:9"; do
       echo "Processing BASE_IMAGE: $BASE_IMAGE";
       if [ "$BASE_IMAGE" = "ubuntu:22.04" ]; then
         export DOCKERFILE="Dockerfile.ubuntu2204" && export TAG="ubuntu2204";
       elif [ "$BASE_IMAGE" = "ubuntu:24.04" ]; then
-        export DOCKERFILE="Dockerfile.ubuntu2404" && export TAG="ubuntu2404";
+        export DOCKERFILE="Dockerfile.wpolder2404" && export TAG="ubuntu2404-wordpress";
       elif [ "$BASE_IMAGE" = "rockylinux:9" ]; then
         export DOCKERFILE="Dockerfile.rockylinux9" && export TAG="rockylinux9";
       else
@@ -60,4 +31,3 @@ push:
       echo "Pushing the image to Docker Hub...";
       docker push $DOCKER_USERNAME/wp-img-build-job29:$TAG;
     done
->>>>>>> 0920a68531dbc63896cbf74309f9de97e7e9d47a
